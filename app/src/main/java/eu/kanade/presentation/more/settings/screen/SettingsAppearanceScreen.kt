@@ -240,6 +240,13 @@ object SettingsAppearanceScreen : SearchableSettings {
                         if (currentLanguage.isNotEmpty() && !currentLanguage.startsWith("en")) " (App Language)" else "",
                     onClick = { navigator.push(AppLanguageScreen()) },
                 ),
+                // KMK -->
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.arabicSettingsOnly,
+                    title = stringResource(KMR.strings.mihon_plus_arabic_settings),
+                    subtitle = stringResource(KMR.strings.mihon_plus_arabic_settings_summary),
+                ),
+                // KMK <--
                 Preference.PreferenceItem.ListPreference(
                     preference = uiPreferences.tabletUiMode,
                     entries = TabletUiMode.entries

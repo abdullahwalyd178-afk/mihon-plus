@@ -244,4 +244,7 @@
     <string name="pref_discord_show_download_button_summary">Displays a button to download the app</string>
     <string name="pref_discord_show_discord_button">Show Discord Button</string>
     <string name="pref_discord_show_discord_button_summary">Displays a button to join the Discord server</string>
+    <!-- Mihon Plus -->
+    <string name="mihon_plus_arabic_settings">Arabic settings (إعدادات عربية)</string>
+    <string name="mihon_plus_arabic_settings_summary">Show settings screens in Arabic only. The rest of the app stays in English and the layout stays left-to-right.</string>
 </resources>
