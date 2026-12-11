@@ -244,4 +244,7 @@
     <string name="pref_discord_show_download_button_summary">Displays a button to download the app</string>
     <string name="pref_discord_show_discord_button">Show Discord Button</string>
     <string name="pref_discord_show_discord_button_summary">Displays a button to join the Discord server</string>
+    <!-- Mihon Plus -->
+    <string name="mihon_plus_data_saver_mode">Mihon Plus data saver mode</string>
+    <string name="mihon_plus_data_saver_mode_summary">Compress images with wsrv.nl at 50% quality, preload 4 pages, restrict library updates and downloads to Wi-Fi, and turn off auto-download of new chapters.</string>
 </resources>
