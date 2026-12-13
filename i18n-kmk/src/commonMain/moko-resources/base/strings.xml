@@ -248,4 +248,8 @@
     <!-- Mihon Plus -->
     <string name="mihon_plus_arabic_settings">Arabic settings (إعدادات عربية)</string>
     <string name="mihon_plus_arabic_settings_summary">Show settings screens in Arabic only. The rest of the app stays in English and the layout stays left-to-right.</string>
+    <string name="mihon_plus_data_saver_mode">Mihon Plus data saver mode</string>
+    <string name="mihon_plus_data_saver_mode_summary">Compress images with wsrv.nl at 50% quality, preload 4 pages, restrict library updates and downloads to Wi-Fi, and turn off auto-download of new chapters.</string>
+    <string name="mihon_plus_skipped_update_reason">Skipped: %1$s</string>
+    <string name="mihon_plus_cloudflare_hint">This source may be showing a verification check (HTTP %1$d). Tap "Open in WebView", solve the verification yourself, then come back and tap Retry.</string>
 </resources>

@@ -160,6 +160,11 @@ object SettingsLibraryScreen : SearchableSettings {
                     preference = autoUpdateIntervalPref,
                     entries = persistentMapOf(
                         0 to stringResource(MR.strings.update_never),
+                        // KMK -->
+                        1 to stringResource(MR.strings.update_1hour),
+                        3 to stringResource(MR.strings.update_3hour),
+                        6 to stringResource(MR.strings.update_6hour),
+                        // KMK <--
                         12 to stringResource(MR.strings.update_12hour),
                         24 to stringResource(MR.strings.update_24hour),
                         48 to stringResource(MR.strings.update_48hour),

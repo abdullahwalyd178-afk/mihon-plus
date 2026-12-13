@@ -104,6 +104,15 @@ class WebViewActivity : BaseActivity() {
     }
     // <-- AM (DISCORD)
 
+    // KMK -->
+    override fun onPause() {
+        super.onPause()
+        // Persist WebView cookies (e.g. a verification clearance cookie the user just earned)
+        // so the app's HTTP client, which shares the same cookie store, can reuse them.
+        android.webkit.CookieManager.getInstance().flush()
+    }
+    // KMK <--
+
     override fun onProvideAssistContent(outContent: AssistContent) {
         super.onProvideAssistContent(outContent)
         assistUrl?.let { outContent.webUri = it.toUri() }

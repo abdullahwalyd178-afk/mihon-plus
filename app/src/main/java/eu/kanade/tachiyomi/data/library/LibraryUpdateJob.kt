@@ -92,6 +92,7 @@ import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.track.interactor.GetTracks
 import tachiyomi.domain.track.interactor.InsertTrack
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.kmk.KMR
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.time.Instant
@@ -395,7 +396,18 @@ class LibraryUpdateJob(private val context: Context, workerParams: WorkerParamet
         notifier.showQueueSizeWarningNotificationIfNeeded(mangaToUpdate)
 
         if (skippedUpdates.isNotEmpty()) {
-            // TODO: surface skipped reasons to user?
+            // KMK -->
+            // Surface skipped entries with their reasons in the library update errors screen
+            // instead of only logging them.
+            writeErrorsToDB(
+                skippedUpdates.map { (manga, reason) ->
+                    manga to context.stringResource(
+                        KMR.strings.mihon_plus_skipped_update_reason,
+                        reason ?: context.stringResource(MR.strings.unknown_error),
+                    )
+                },
+            )
+            // KMK <--
             logcat {
                 skippedUpdates
                     .groupBy { it.second }

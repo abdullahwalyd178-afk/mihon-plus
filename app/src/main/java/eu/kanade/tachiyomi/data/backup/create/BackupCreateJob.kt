@@ -59,7 +59,11 @@ class BackupCreateJob(private val context: Context, workerParams: WorkerParamete
             Result.success()
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e)
-            if (!isAutoBackup) notifier.showBackupError(e.message)
+            // KMK -->
+            // Notify on automatic backup failure too: a silently failed (e.g. 0-byte) auto
+            // backup is only discovered when the user actually needs to restore it.
+            notifier.showBackupError(e.message)
+            // KMK <--
             Result.failure()
         } finally {
             context.cancelNotification(Notifications.ID_BACKUP_PROGRESS)

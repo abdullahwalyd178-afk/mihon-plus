@@ -62,6 +62,7 @@ import eu.kanade.tachiyomi.network.PREF_DOH_QUAD9
 import eu.kanade.tachiyomi.network.PREF_DOH_SHECAN
 import eu.kanade.tachiyomi.source.AndroidSourceManager
 import eu.kanade.tachiyomi.ui.more.OnboardingScreen
+import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.util.CrashLogUtil
 import eu.kanade.tachiyomi.util.storage.DiskUtil
 import eu.kanade.tachiyomi.util.system.GLUtil
@@ -92,6 +93,7 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
 import tachiyomi.domain.download.service.DownloadPreferences
 import tachiyomi.domain.library.service.LibraryPreferences
+import tachiyomi.domain.library.service.LibraryPreferences.Companion.DEVICE_ONLY_ON_WIFI
 import tachiyomi.domain.manga.interactor.GetAllManga
 import tachiyomi.domain.manga.interactor.ResetViewerFlags
 import tachiyomi.domain.release.service.AppUpdatePolicy
@@ -690,10 +692,34 @@ object SettingsAdvancedScreen : SearchableSettings {
     @Composable
     private fun getDataSaverGroup(): Preference.PreferenceGroup {
         val sourcePreferences = remember { Injekt.get<SourcePreferences>() }
+        val readerPreferences = remember { Injekt.get<ReaderPreferences>() }
+        val libraryPreferences = remember { Injekt.get<LibraryPreferences>() }
+        val downloadPreferences = remember { Injekt.get<DownloadPreferences>() }
         val dataSaver by sourcePreferences.dataSaver.collectAsState()
         return Preference.PreferenceGroup(
             title = stringResource(SYMR.strings.data_saver),
             preferenceItems = persistentListOf(
+                // Mihon Plus -->
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = sourcePreferences.mihonPlusDataSaverMode,
+                    title = stringResource(KMR.strings.mihon_plus_data_saver_mode),
+                    subtitle = stringResource(KMR.strings.mihon_plus_data_saver_mode_summary),
+                    onValueChanged = { enabled ->
+                        if (enabled) {
+                            sourcePreferences.dataSaver.set(DataSaver.WSRV_NL)
+                            sourcePreferences.dataSaverImageQuality.set(50)
+                            readerPreferences.preloadSize.set(4)
+                            libraryPreferences.autoUpdateDeviceRestrictions.set(setOf(DEVICE_ONLY_ON_WIFI))
+                            downloadPreferences.downloadOnlyOverWifi.set(true)
+                            downloadPreferences.downloadNewChapters.set(false)
+                        } else {
+                            sourcePreferences.dataSaver.set(DataSaver.NONE)
+                            readerPreferences.preloadSize.set(10)
+                        }
+                        true
+                    },
+                ),
+                // Mihon Plus <--
                 Preference.PreferenceItem.ListPreference(
                     preference = sourcePreferences.dataSaver,
                     entries = persistentMapOf(
