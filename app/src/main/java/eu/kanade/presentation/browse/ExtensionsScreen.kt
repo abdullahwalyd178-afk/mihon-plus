@@ -176,6 +176,27 @@ private fun ExtensionContent(
             }
         }
 
+        // KMK -->
+        if (state.hasCheckedAvailableExtensions &&
+            !state.isRefreshing &&
+            state.searchQuery.isNullOrEmpty() &&
+            (!state.hasAvailableExtensions || state.hasOrphanedExtensions)
+        ) {
+            item(key = "extension-diagnostics") {
+                WarningBanner(
+                    textRes = if (state.hasOrphanedExtensions) {
+                        KMR.strings.extensions_diagnostic_orphaned
+                    } else {
+                        KMR.strings.extensions_diagnostic_no_available
+                    },
+                    modifier = Modifier.clickable {
+                        navigator?.push(ExtensionStoresScreen())
+                    },
+                )
+            }
+        }
+        // KMK <--
+
         state.items.forEach { (header, items) ->
             item(
                 contentType = "header",

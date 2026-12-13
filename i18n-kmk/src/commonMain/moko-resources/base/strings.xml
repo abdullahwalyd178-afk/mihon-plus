@@ -103,6 +103,9 @@
     <!-- Extension section -->
     <string name="extensions_page_need_refresh">Refresh extension page to update list.</string>
     <string name="extensions_page_more">More extensions...</string>
+    <string name="extensions_diagnostic_no_available">No extensions could be loaded from your extension stores. This can happen if no store is added or enabled, a store changed its format or address, or this app version is too old for the store. Tap to check your extension stores, then pull to refresh. Update the app before reinstalling anything.</string>
+    <string name="extensions_diagnostic_orphaned">Some installed extensions are orphaned: they were not found in any enabled extension store, so they will not receive updates. A store may have changed its format, address, or signing key. Tap to check your extension stores and refresh, and update the app if the store needs a newer version. Do not uninstall them yet.</string>
+    <string name="sources_empty_diagnostic">No sources are available. Install an extension in Browse, Extensions, or check that its extension store is added and enabled and that the source language is enabled in the filter.</string>
     <string name="ext_update_signature_mismatch">%1$s was not updated: the update is signed by a different key than the installed extension</string>
     <string name="ext_store_signing_key_changed">Extension repo %1$s now points to %2$s, which is signed by a different key, so it was not updated. If you trust the new repo, remove %1$s and add it again.</string>
     <!-- Extension repos -->
@@ -251,5 +254,13 @@
     <string name="mihon_plus_data_saver_mode">Mihon Plus data saver mode</string>
     <string name="mihon_plus_data_saver_mode_summary">Compress images with wsrv.nl at 50% quality, preload 4 pages, restrict library updates and downloads to Wi-Fi, and turn off auto-download of new chapters.</string>
     <string name="mihon_plus_skipped_update_reason">Skipped: %1$s</string>
+    <string name="mihon_plus_library_update_last_run">Last library update run</string>
+    <string name="mihon_plus_library_update_last_run_never">No library update has run yet</string>
+    <string name="mihon_plus_library_update_last_run_summary">%1$s · %2$s</string>
+    <string name="mihon_plus_library_update_result_success">finished</string>
+    <string name="mihon_plus_library_update_result_failed">failed</string>
+    <string name="mihon_plus_library_update_result_cancelled">cancelled</string>
+    <string name="mihon_plus_library_update_result_unfinished">started but did not finish — it may have been stopped by the system</string>
+    <string name="mihon_plus_battery_optimization_guidance">Automatic updates may not run while battery optimization is on. Tap to allow background usage.</string>
     <string name="mihon_plus_cloudflare_hint">This source may be showing a verification check (HTTP %1$d). Tap "Open in WebView", solve the verification yourself, then come back and tap Retry.</string>
 </resources>

@@ -1,5 +1,9 @@
 package eu.kanade.presentation.more.settings.screen
 
+import android.annotation.SuppressLint
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.provider.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.collectAsState
@@ -12,15 +16,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.util.fastMap
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.category.visualName
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.widget.TriStateListDialog
+import eu.kanade.presentation.util.relativeTimeSpanString
 import eu.kanade.tachiyomi.data.library.LibraryUpdateJob
 import eu.kanade.tachiyomi.ui.category.CategoryScreen
 import eu.kanade.tachiyomi.ui.category.genre.SortTagScreen
+import eu.kanade.tachiyomi.util.system.powerManager
+import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableMap
@@ -132,6 +140,11 @@ object SettingsLibraryScreen : SearchableSettings {
         val autoUpdateCategoriesExcludePref = libraryPreferences.updateCategoriesExclude
 
         val autoUpdateInterval by autoUpdateIntervalPref.collectAsState()
+        // KMK -->
+        val lastUpdateStarted by libraryPreferences.lastUpdatedTimestamp.collectAsState()
+        val lastUpdateFinished by libraryPreferences.lastUpdateFinishedTimestamp.collectAsState()
+        val lastUpdateOutcome by libraryPreferences.lastUpdateOutcome.collectAsState()
+        // KMK <--
 
         val included by autoUpdateCategoriesPref.collectAsState()
         val excluded by autoUpdateCategoriesExcludePref.collectAsState()
@@ -237,6 +250,55 @@ object SettingsLibraryScreen : SearchableSettings {
                 Preference.PreferenceItem.SwitchPreference(
                     preference = libraryPreferences.showUpdatingProgressBanner,
                     title = stringResource(KMR.strings.pref_show_updating_progress_banner),
+                ),
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(KMR.strings.mihon_plus_library_update_last_run),
+                    subtitle = if (lastUpdateStarted == 0L) {
+                        stringResource(KMR.strings.mihon_plus_library_update_last_run_never)
+                    } else {
+                        stringResource(
+                            KMR.strings.mihon_plus_library_update_last_run_summary,
+                            relativeTimeSpanString(lastUpdateStarted),
+                            stringResource(
+                                when {
+                                    lastUpdateFinished < lastUpdateStarted ->
+                                        KMR.strings.mihon_plus_library_update_result_unfinished
+                                    lastUpdateOutcome == "failed" ->
+                                        KMR.strings.mihon_plus_library_update_result_failed
+                                    lastUpdateOutcome == "cancelled" ->
+                                        KMR.strings.mihon_plus_library_update_result_cancelled
+                                    else -> KMR.strings.mihon_plus_library_update_result_success
+                                },
+                            ),
+                        )
+                    },
+                ),
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(MR.strings.pref_disable_battery_optimization),
+                    subtitle = if (context.powerManager.isIgnoringBatteryOptimizations(context.packageName)) {
+                        stringResource(MR.strings.battery_optimization_disabled)
+                    } else {
+                        stringResource(KMR.strings.mihon_plus_battery_optimization_guidance)
+                    },
+                    enabled = autoUpdateInterval > 0,
+                    onClick = {
+                        val packageName: String = context.packageName
+                        if (!context.powerManager.isIgnoringBatteryOptimizations(packageName)) {
+                            try {
+                                @SuppressLint("BatteryLife")
+                                val intent = Intent().apply {
+                                    action = Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
+                                    data = "package:$packageName".toUri()
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                                context.startActivity(intent)
+                            } catch (_: ActivityNotFoundException) {
+                                context.toast(MR.strings.battery_optimization_setting_activity_not_found)
+                            }
+                        } else {
+                            context.toast(MR.strings.battery_optimization_disabled)
+                        }
+                    },
                 ),
                 // KMK <--
             ),

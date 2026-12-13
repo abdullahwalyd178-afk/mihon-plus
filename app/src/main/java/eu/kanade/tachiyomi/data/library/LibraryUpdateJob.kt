@@ -205,12 +205,21 @@ class LibraryUpdateJob(private val context: Context, workerParams: WorkerParamet
                         Target.PUSH_FAVORITES -> pushFavorites()
                         // SY <--
                     }
+                    // KMK -->
+                    recordLastUpdateOutcome("success")
+                    // KMK <--
                     Result.success()
                 } catch (e: Exception) {
                     if (e is CancellationException) {
+                        // KMK -->
+                        recordLastUpdateOutcome("cancelled")
+                        // KMK <--
                         // Assume success although cancelled
                         Result.success()
                     } else {
+                        // KMK -->
+                        recordLastUpdateOutcome("failed")
+                        // KMK <--
                         logcat(LogPriority.ERROR, e)
                         Result.failure()
                     }
@@ -222,8 +231,10 @@ class LibraryUpdateJob(private val context: Context, workerParams: WorkerParamet
             // Propagate instead of returning success, so the work item is recorded as CANCELLED
             // rather than FINISHED and pending manga are not silently treated as up to date; the
             // finally below still clears the banner and the progress notification.
+            recordLastUpdateOutcome("cancelled")
             throw e
         } catch (e: Exception) {
+            recordLastUpdateOutcome("failed")
             logcat(LogPriority.ERROR, e)
             Result.failure()
         } finally {
@@ -755,6 +766,14 @@ class LibraryUpdateJob(private val context: Context, workerParams: WorkerParamet
     }
 
     // KMK -->
+    private fun recordLastUpdateOutcome(outcome: String) {
+        // Only chapter updates move lastUpdatedTimestamp; keep the outcome in sync with it
+        val target = inputData.getString(KEY_TARGET)
+        if (target != null && target != Target.CHAPTERS.name) return
+        libraryPreferences.lastUpdateOutcome.set(outcome)
+        libraryPreferences.lastUpdateFinishedTimestamp.set(Instant.now().toEpochMilli())
+    }
+
     private suspend fun clearErrorFromDB(mangaId: Long) {
         deleteLibraryUpdateErrors.deleteMangaError(mangaIds = listOf(mangaId))
     }
