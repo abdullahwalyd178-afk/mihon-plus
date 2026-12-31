@@ -38,6 +38,18 @@ class LibraryPreferences(
         Preference.appStateKey("library_update_last_timestamp"),
         0L,
     )
+
+    // KMK -->
+    val lastUpdateFinishedTimestamp: Preference<Long> = preferenceStore.getLong(
+        Preference.appStateKey("library_update_last_finished_timestamp"),
+        0L,
+    )
+
+    val lastUpdateOutcome: Preference<String> = preferenceStore.getString(
+        Preference.appStateKey("library_update_last_outcome"),
+        "",
+    )
+    // KMK <--
     val autoUpdateInterval: Preference<Int> = preferenceStore.getInt("pref_library_update_interval_key", 0)
 
     // KMK -->

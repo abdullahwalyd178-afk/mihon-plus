@@ -89,6 +89,15 @@ fun SourcesScreen(
             state.isEmpty -> EmptyScreen(
             MR.strings.source_empty_screen,
             modifier = Modifier.padding(contentPadding),
+            // KMK -->
+            help = {
+                Text(
+                    text = stringResource(KMR.strings.sources_empty_diagnostic),
+                    modifier = Modifier.padding(top = MaterialTheme.padding.small),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            },
+            // KMK <--
         )
         // KMK -->
         else -> Box(

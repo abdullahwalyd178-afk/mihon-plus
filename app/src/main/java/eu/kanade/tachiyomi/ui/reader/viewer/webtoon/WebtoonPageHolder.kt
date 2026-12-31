@@ -13,6 +13,7 @@ import androidx.core.view.updateMargins
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView
 import eu.kanade.presentation.util.formattedMessage
 import eu.kanade.tachiyomi.databinding.ReaderErrorBinding
+import eu.kanade.tachiyomi.network.HttpException
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderPageImageView
@@ -34,6 +35,7 @@ import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.core.common.util.system.ImageUtil
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.kmk.KMR
 
 /**
  * Holder of the webtoon reader for a single page of a chapter.
@@ -298,12 +300,28 @@ class WebtoonPageHolder(
 
         val imageUrl = page?.imageUrl
         errorLayout?.actionOpenInWebView?.isVisible = imageUrl != null
+        // KMK -->
+        // Verification (e.g. Cloudflare) checks answer 403/503: open the source site itself in the
+        // in-app WebView so the user can solve the check; its cookies are shared with the app's
+        // HTTP client, so tapping Retry afterwards reuses the clearance cookie.
+        val verificationCode = (error as? HttpException)?.code?.takeIf { it == 403 || it == 503 }
+        // KMK <--
         if (imageUrl != null) {
             if (imageUrl.startsWith("http", true)) {
                 errorLayout?.actionOpenInWebView?.setOnClickListener {
                     val sourceId = viewer.activity.viewModel.manga?.source
 
-                    val intent = WebViewActivity.newIntent(context, imageUrl, sourceId)
+                    // KMK -->
+                    val urlToOpen = if (verificationCode != null) {
+                        runCatching {
+                            val uri = android.net.Uri.parse(imageUrl)
+                            "${uri.scheme}://${uri.host}/"
+                        }.getOrDefault(imageUrl)
+                    } else {
+                        imageUrl
+                    }
+                    // KMK <--
+                    val intent = WebViewActivity.newIntent(context, urlToOpen, sourceId)
                     context.startActivity(intent)
                 }
             }
@@ -311,6 +329,12 @@ class WebtoonPageHolder(
 
         errorLayout?.errorMessage?.text = with(context) { error?.formattedMessage }
             ?: context.stringResource(MR.strings.decode_image_error)
+        // KMK -->
+        if (verificationCode != null) {
+            errorLayout?.errorMessage?.text = errorLayout?.errorMessage?.text.toString() + "\n\n" +
+                context.stringResource(KMR.strings.mihon_plus_cloudflare_hint, verificationCode)
+        }
+        // KMK <--
 
         return errorLayout!!
     }

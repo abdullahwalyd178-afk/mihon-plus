@@ -69,6 +69,8 @@ class UiPreferences(
     val usePanoramaCoverMangaInfo: Preference<Boolean> = preferenceStore.getBoolean("use_panorama_cover_manga_info", false)
 
     val topAlignCover: Preference<Boolean> = preferenceStore.getBoolean("top_align_cover", false)
+
+    val arabicSettingsOnly: Preference<Boolean> = preferenceStore.getBoolean("pref_arabic_settings_only", false)
     // KMK <--
 
     val recommendsInOverflow: Preference<Boolean> = preferenceStore.getBoolean("recommends_in_overflow", false)

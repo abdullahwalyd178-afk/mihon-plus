@@ -30,6 +30,7 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.domain.extension.interactor.GetExtensionLanguages.Companion.getLanguageIconID
 import eu.kanade.presentation.components.AppBar
+import eu.kanade.presentation.more.settings.ArabicSettingsContent
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import kotlinx.collections.immutable.ImmutableList
@@ -62,55 +63,59 @@ class AppLanguageScreen : Screen() {
             AppCompatDelegate.setApplicationLocales(locale)
         }
 
-        Scaffold(
-            topBar = { scrollBehavior ->
-                AppBar(
-                    title = stringResource(MR.strings.pref_app_language),
-                    navigateUp = navigator::pop,
-                    scrollBehavior = scrollBehavior,
-                )
-            },
-        ) { contentPadding ->
-            LazyColumn(
-                modifier = Modifier.padding(contentPadding),
-            ) {
-                items(langs) {
-                    ListItem(
-                        modifier = Modifier.clickable {
-                            currentLanguage = it.langTag
-                        },
-                        headlineContent = { Text(it.displayName) },
-                        supportingContent = {
-                            it.localizedDisplayName?.let {
-                                Text(it)
-                            }
-                        },
-                        // KMK -->
-                        leadingContent = {
-                            val iconResId = getLanguageIconID(it.langTag) ?: eu.kanade.tachiyomi.R.drawable.globe
-                            Icon(
-                                painter = painterResource(id = iconResId),
-                                tint = Color.Unspecified,
-                                contentDescription = it.langTag,
-                                modifier = Modifier
-                                    .width(48.dp)
-                                    .height(32.dp),
-                            )
-                        },
-                        // KMK <--
-                        trailingContent = {
-                            if (currentLanguage == it.langTag) {
-                                Icon(
-                                    imageVector = Icons.Default.Check,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                )
-                            }
-                        },
+        // KMK -->
+        ArabicSettingsContent {
+            Scaffold(
+                topBar = { scrollBehavior ->
+                    AppBar(
+                        title = stringResource(MR.strings.pref_app_language),
+                        navigateUp = navigator::pop,
+                        scrollBehavior = scrollBehavior,
                     )
+                },
+            ) { contentPadding ->
+                LazyColumn(
+                    modifier = Modifier.padding(contentPadding),
+                ) {
+                    items(langs) {
+                        ListItem(
+                            modifier = Modifier.clickable {
+                                currentLanguage = it.langTag
+                            },
+                            headlineContent = { Text(it.displayName) },
+                            supportingContent = {
+                                it.localizedDisplayName?.let {
+                                    Text(it)
+                                }
+                            },
+                            // KMK -->
+                            leadingContent = {
+                                val iconResId = getLanguageIconID(it.langTag) ?: eu.kanade.tachiyomi.R.drawable.globe
+                                Icon(
+                                    painter = painterResource(id = iconResId),
+                                    tint = Color.Unspecified,
+                                    contentDescription = it.langTag,
+                                    modifier = Modifier
+                                        .width(48.dp)
+                                        .height(32.dp),
+                                )
+                            },
+                            // KMK <--
+                            trailingContent = {
+                                if (currentLanguage == it.langTag) {
+                                    Icon(
+                                        imageVector = Icons.Default.Check,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
+                            },
+                        )
+                    }
                 }
             }
         }
+        // KMK <--
     }
 
     private fun getLangs(context: Context): ImmutableList<Language> {

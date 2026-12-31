@@ -14,20 +14,24 @@ fun PreferenceScaffold(
     onBackPressed: (() -> Unit)? = null,
     itemsProvider: @Composable () -> List<Preference>,
 ) {
-    Scaffold(
-        topBar = {
-            AppBar(
-                title = stringResource(titleRes),
-                navigateUp = onBackPressed,
-                actions = actions,
-                scrollBehavior = it,
-            )
-        },
-        content = { contentPadding ->
-            PreferenceScreen(
-                items = itemsProvider(),
-                contentPadding = contentPadding,
-            )
-        },
-    )
+    // KMK -->
+    ArabicSettingsContent {
+        Scaffold(
+            topBar = {
+                AppBar(
+                    title = stringResource(titleRes),
+                    navigateUp = onBackPressed,
+                    actions = actions,
+                    scrollBehavior = it,
+                )
+            },
+            content = { contentPadding ->
+                PreferenceScreen(
+                    items = itemsProvider(),
+                    contentPadding = contentPadding,
+                )
+            },
+        )
+    }
+    // KMK <--
 }

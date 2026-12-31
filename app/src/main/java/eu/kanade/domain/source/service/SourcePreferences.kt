@@ -157,6 +157,10 @@ class SourcePreferences(
     // KMK -->
     val relatedMangas: Preference<Boolean> = preferenceStore.getBoolean("related_mangas", true)
 
+    // Mihon Plus -->
+    val mihonPlusDataSaverMode: Preference<Boolean> = preferenceStore.getBoolean("mihon_plus_data_saver_mode", false)
+    // Mihon Plus <--
+
     companion object {
         const val PINNED_SOURCES_PREF_KEY = "pinned_catalogues"
     }

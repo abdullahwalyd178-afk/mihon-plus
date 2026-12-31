@@ -128,6 +128,13 @@ class BackupCreator(
                 }
             val fileUri = file.uri
 
+            // KMK -->
+            // Explicitly reject a 0-byte backup file instead of reporting success.
+            if (file.length() == 0L) {
+                throw IllegalStateException(context.stringResource(MR.strings.empty_backup_error))
+            }
+            // KMK <--
+
             // Make sure it's a valid backup file
             BackupFileValidator(context).validate(fileUri)
 

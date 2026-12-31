@@ -92,6 +92,7 @@ import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.track.interactor.GetTracks
 import tachiyomi.domain.track.interactor.InsertTrack
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.kmk.KMR
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.time.Instant
@@ -204,12 +205,21 @@ class LibraryUpdateJob(private val context: Context, workerParams: WorkerParamet
                         Target.PUSH_FAVORITES -> pushFavorites()
                         // SY <--
                     }
+                    // KMK -->
+                    recordLastUpdateOutcome("success")
+                    // KMK <--
                     Result.success()
                 } catch (e: Exception) {
                     if (e is CancellationException) {
+                        // KMK -->
+                        recordLastUpdateOutcome("cancelled")
+                        // KMK <--
                         // Assume success although cancelled
                         Result.success()
                     } else {
+                        // KMK -->
+                        recordLastUpdateOutcome("failed")
+                        // KMK <--
                         logcat(LogPriority.ERROR, e)
                         Result.failure()
                     }
@@ -221,8 +231,10 @@ class LibraryUpdateJob(private val context: Context, workerParams: WorkerParamet
             // Propagate instead of returning success, so the work item is recorded as CANCELLED
             // rather than FINISHED and pending manga are not silently treated as up to date; the
             // finally below still clears the banner and the progress notification.
+            recordLastUpdateOutcome("cancelled")
             throw e
         } catch (e: Exception) {
+            recordLastUpdateOutcome("failed")
             logcat(LogPriority.ERROR, e)
             Result.failure()
         } finally {
@@ -395,7 +407,18 @@ class LibraryUpdateJob(private val context: Context, workerParams: WorkerParamet
         notifier.showQueueSizeWarningNotificationIfNeeded(mangaToUpdate)
 
         if (skippedUpdates.isNotEmpty()) {
-            // TODO: surface skipped reasons to user?
+            // KMK -->
+            // Surface skipped entries with their reasons in the library update errors screen
+            // instead of only logging them.
+            writeErrorsToDB(
+                skippedUpdates.map { (manga, reason) ->
+                    manga to context.stringResource(
+                        KMR.strings.mihon_plus_skipped_update_reason,
+                        reason ?: context.stringResource(MR.strings.unknown_error),
+                    )
+                },
+            )
+            // KMK <--
             logcat {
                 skippedUpdates
                     .groupBy { it.second }
@@ -743,6 +766,14 @@ class LibraryUpdateJob(private val context: Context, workerParams: WorkerParamet
     }
 
     // KMK -->
+    private fun recordLastUpdateOutcome(outcome: String) {
+        // Only chapter updates move lastUpdatedTimestamp; keep the outcome in sync with it
+        val target = inputData.getString(KEY_TARGET)
+        if (target != null && target != Target.CHAPTERS.name) return
+        libraryPreferences.lastUpdateOutcome.set(outcome)
+        libraryPreferences.lastUpdateFinishedTimestamp.set(Instant.now().toEpochMilli())
+    }
+
     private suspend fun clearErrorFromDB(mangaId: Long) {
         deleteLibraryUpdateErrors.deleteMangaError(mangaIds = listOf(mangaId))
     }

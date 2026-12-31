@@ -76,7 +76,7 @@ class ExtensionsScreenModel(
                 currentDownloads,
                 getExtensions.subscribe(),
             ) { predicate, nsfwOnly, downloads, (_updates, _installed, _available, _untrusted) ->
-                buildMap {
+                val items = buildMap {
                     val updates = _updates.filter(predicate).map(extensionMapper(downloads))
                         // KMK -->
                         .filter { !nsfwOnly || it.extension.isNsfw }
@@ -119,12 +119,23 @@ class ExtensionsScreenModel(
                     }
                     // KMK <--
                 }
+                // KMK -->
+                Triple(
+                    items,
+                    _available.isNotEmpty(),
+                    (_updates + _installed).any { it.isObsolete },
+                )
+                // KMK <--
             }
-                .collectLatest { items ->
+                .collectLatest { (items, hasAvailable, hasOrphaned) ->
                     mutableState.update { state ->
                         state.copy(
                             isLoading = false,
                             items = items,
+                            // KMK -->
+                            hasAvailableExtensions = hasAvailable,
+                            hasOrphanedExtensions = hasOrphaned,
+                            // KMK <--
                         )
                     }
                 }
@@ -248,6 +259,10 @@ class ExtensionsScreenModel(
 
             extensionManager.findAvailableExtensions()
 
+            // KMK -->
+            mutableState.update { it.copy(hasCheckedAvailableExtensions = true) }
+            // KMK <--
+
             // Fake slower refresh so it doesn't seem like it's not doing anything
             delay(1.seconds)
 
@@ -279,6 +294,9 @@ class ExtensionsScreenModel(
         val searchQuery: String? = null,
         // KMK -->
         val nsfwOnly: Boolean = false,
+        val hasAvailableExtensions: Boolean = true,
+        val hasOrphanedExtensions: Boolean = false,
+        val hasCheckedAvailableExtensions: Boolean = false,
         // KMK <--
     ) {
         val isEmpty = items.isEmpty()
