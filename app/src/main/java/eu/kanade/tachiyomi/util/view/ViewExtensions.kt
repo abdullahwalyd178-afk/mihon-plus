@@ -60,11 +60,18 @@ fun ComposeView.setComposeContent(
     setContent {
         TachiyomiTheme {
             CompositionLocalProvider(
-                LocalActivityResultRegistryOwner provides registryOwner,
                 LocalTextStyle provides MaterialTheme.typography.bodySmall,
                 LocalContentColor provides MaterialTheme.colorScheme.onBackground,
             ) {
-                content()
+                if (registryOwner != null) {
+                    CompositionLocalProvider(
+                        LocalActivityResultRegistryOwner provides registryOwner,
+                    ) {
+                        content()
+                    }
+                } else {
+                    content()
+                }
             }
         }
     }
